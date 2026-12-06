@@ -24,6 +24,16 @@ from config import (
 # Maximum number of failed file paths to show per source in output and alerts
 MAX_FAILED_SHOWN = 5
 
+# macOS returns EDEADLK ("resource deadlock avoided") when reading a file that
+# iCloud Drive has offloaded (Optimize Mac Storage) and cannot download on demand.
+ICLOUD_OFFLOAD_ERROR = "resource deadlock avoided"
+ICLOUD_OFFLOAD_HINT = "iCloud Drive offloaded files: Optimize Mac Storage may be back on"
+
+
+def icloud_offload_suspected(failed):
+    """Return True if any failed file error matches an iCloud-offloaded read."""
+    return any(ICLOUD_OFFLOAD_ERROR in error for _, error in failed)
+
 
 def get_control_session(instance):
     """Create a requests session with Control API auth for an instance."""
@@ -140,8 +150,11 @@ def send_alerts(all_results, instance_errors):
                 "instance": instance_name,
                 "source": label,
             }
+            summary = f"Kopia backup issue on {instance_name}: {label}"
+            if icloud_offload_suspected(failed):
+                summary += f" ({ICLOUD_OFFLOAD_HINT})"
             annotations = {
-                "summary": f"Kopia backup issue on {instance_name}: {label}",
+                "summary": summary,
                 "description": "\n".join([message] + [f"{p}: {e}" for p, e in failed[:MAX_FAILED_SHOWN]]),
                 "severity": severity or "none",
             }
@@ -277,6 +290,8 @@ def main():
                         print(f"      - {path}: {error}")
                     if len(failed) > MAX_FAILED_SHOWN:
                         print(f"      ... and {len(failed) - MAX_FAILED_SHOWN} more")
+                    if icloud_offload_suspected(failed):
+                        print(f"      Hint: {ICLOUD_OFFLOAD_HINT}")
             print()
 
         # Summary
