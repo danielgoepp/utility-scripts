@@ -6,21 +6,7 @@ This directory contains Python scripts for monitoring and managing Zigbee device
 
 ### z2m-get-devices.py
 
-Collects and displays Zigbee device information from all configured Zigbee2MQTT bridges via MQTT, including which devices are offline.
-
-**Features:**
-
-- Shows each device's friendly name, type, model, manufacturer and availability
-- Supports multiple output formats: table, CSV, JSON
-- Device name filtering (case insensitive)
-- `--offline` shows only offline devices and exits 1 if there are any; `--email` sends a notification when any device is offline
-- `--stranded` finds retained MQTT messages for removed devices. `--remove-stranded` also deletes them from the broker, so run `--stranded` first and check the list
-
-**Usage:**
-
-```bash
-python3 z2m-get-devices.py [--format table|csv|json] [--filter NAME] [--offline] [--email] [--stranded] [--remove-stranded]
-```
+`--stranded` finds retained MQTT messages for removed devices. `--remove-stranded` also deletes them from the broker, so run `--stranded` first and check the list.
 
 ### z2m-device-count-check.py
 
@@ -47,16 +33,6 @@ a schedule shorter than the monitor's heartbeat interval.
 
 ```bash
 python3 z2m-device-count-check.py [--bridge zigbee15] [--push] [--json] [--timeout SECONDS]
-```
-
-### z2m-monitor-device.py
-
-Watches one device and prints what changed between its state messages.
-
-**Usage:**
-
-```bash
-python3 z2m-monitor-device.py "FRIENDLY NAME" [--bridge zigbee11] [--all]
 ```
 
 ### z2m-request-attribute.py
@@ -90,64 +66,3 @@ python3 z2m-request-attribute.py --log-line "... 'dict object' has no attribute 
 # Piped from HA logs
 tail -n 200 home-assistant.log | python3 z2m-request-attribute.py --dry-run
 ```
-
-### mqtt-test.py
-
-Bare-bones MQTT connectivity test — connects to the broker, subscribes to
-`#` (every topic), and prints each message as it arrives. Useful for
-verifying broker credentials/connectivity or eyeballing raw traffic when
-debugging a specific script, independent of Zigbee2MQTT.
-
-**Usage:**
-
-```bash
-python3 mqtt-test.py
-```
-
-### z2m-get-color-mode.py
-
-Lists the color mode (xy coordinates or color temperature) of each Zigbee device, read from the Zigbee2MQTT state files.
-
-**Features:**
-
-- Reads `state.json` and `configuration.yaml` from each instance directory under `Z2M_BASE_PATH`, or a single state file with `--file`
-- Supports multiple output formats: table, CSV, JSON
-- Filters by device ID or friendly name (case insensitive)
-
-**Usage:**
-
-```bash
-python3 z2m-get-color-mode.py [--file PATH] [--base-path PATH] [--instances 11 15] [--format table|csv|json] [--filter NAME]
-```
-
-## Configuration
-
-All scripts use shared configuration from `config.py` which loads environment variables from `.env`.
-
-### Required Environment Variables
-
-```bash
-# MQTT Configuration
-MQTT_HOST=your_mqtt_host
-MQTT_PORT=1883
-MQTT_USERNAME=your_mqtt_username
-MQTT_PASSWORD=your_mqtt_password
-
-# Email Configuration (for z2m-get-devices.py --email)
-SMTP_HOST=your_smtp_host
-SMTP_PORT=587
-FROM_EMAIL=sender@example.com
-TO_EMAIL=recipient@example.com
-
-# Zigbee2MQTT data (optional; instances also set the bridge names)
-Z2M_BASE_PATH=/path/to/zigbee2mqtt
-Z2M_INSTANCES=11,15
-```
-
-Copy `.env.example` to `.env` and fill in your values.
-
-## Dependencies
-
-- `paho-mqtt`: MQTT client library
-- `python-dotenv`: Environment variable loading
-- Standard library: `json`, `argparse`, `smtplib`, `email`

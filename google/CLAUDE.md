@@ -29,21 +29,6 @@ python3 google/auth.py
 - **`.env`** — Optionally overrides default file paths (see `.env.example`)
 - **`SCOPES`** in `config.py` — Add additional OAuth scopes here when new Google APIs are integrated. After changing scopes, delete `token.json` and re-run `auth.py`
 
-## File Structure
-
-```
-google/
-├── CLAUDE.md             # This file
-├── config.py             # Paths and scopes
-├── auth.py               # OAuth login helper (run once)
-├── list-calendars.py     # List all Google calendars
-├── delete-calendar.py    # Delete or unsubscribe from a calendar
-├── .env                  # Optional path overrides (gitignored)
-├── .env.example          # Template
-├── credentials.json      # Downloaded from Google Cloud Console (gitignored)
-└── token.json            # Generated after first login (gitignored)
-```
-
 ## Adding New Google APIs
 
 1. Enable the API in Google Cloud Console under **APIs & Services > Library**
@@ -53,24 +38,7 @@ google/
 
 ## Running Scripts
 
-All scripts must be run from the repository root with the virtual environment active:
-
-```bash
-source .venv/bin/activate
-python3 google/list-calendars.py
-python3 google/list-calendars.py --show-hidden
-python3 google/delete-calendar.py
-python3 google/delete-calendar.py --id <calendarId>
-python3 google/delete-calendar.py --id <calendarId> --remove-from-list
-```
-
-## Script Reference
-
-| Script | Description |
-| --- | --- |
-| `auth.py` | OAuth login — run once to generate `token.json` |
-| `list-calendars.py` | List all calendars (ID, access role, time zone) |
-| `delete-calendar.py` | Permanently delete an owned calendar, or remove/unsubscribe from any calendar |
+All scripts must be run from the repository root with the virtual environment active.
 
 ## Google API Limitations
 
