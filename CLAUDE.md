@@ -24,7 +24,7 @@ This repository contains a collection of Python utility scripts for managing and
 - **uptime-kuma/**: Uptime Kuma monitor import/export, maintenance, and notifications
 - **zigbee2mqtt/**: Zigbee device monitoring and management via MQTT
 
-Each service directory follows a consistent pattern:
+Most service directories follow this pattern (`network/`, `opensearch/` and `todoist/` have no `config.py`):
 
 - `config.py`: Centralized configuration management using environment variables loaded via `python-dotenv`
 - `.env`: Environment variables file (gitignored)
@@ -32,7 +32,7 @@ Each service directory follows a consistent pattern:
 
 ## Configuration Pattern
 
-All scripts use a standardized configuration approach:
+Scripts that need configuration use this approach (the `todoist/` scripts load `.env` themselves):
 
 - Environment variables stored in `.env` files for sensitive data (API tokens, URLs, credentials)
 - Centralized `config.py` files that load environment variables using `python-dotenv`

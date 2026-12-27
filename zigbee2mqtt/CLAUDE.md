@@ -6,20 +6,20 @@ This directory contains Python scripts for monitoring and managing Zigbee device
 
 ### z2m-get-devices.py
 
-Collects and displays Zigbee device information from the Zigbee2MQTT bridge via MQTT.
+Collects and displays Zigbee device information from all configured Zigbee2MQTT bridges via MQTT, including which devices are offline.
 
 **Features:**
 
-- Connects to MQTT broker and subscribes to the bridge info topic
-- Retrieves device configuration including device ID, friendly name, type, and model
+- Shows each device's friendly name, type, model, manufacturer and availability
 - Supports multiple output formats: table, CSV, JSON
-- Optional detailed view showing all device properties
 - Device name filtering (case insensitive)
+- `--offline` shows only offline devices and exits 1 if there are any; `--email` sends a notification when any device is offline
+- `--stranded` finds retained MQTT messages for removed devices. `--remove-stranded` also deletes them from the broker, so run `--stranded` first and check the list
 
 **Usage:**
 
 ```bash
-python3 z2m-get-devices.py [--format table|csv|json] [--details] [--timeout SECONDS] [--filter NAME]
+python3 z2m-get-devices.py [--format table|csv|json] [--filter NAME] [--offline] [--email] [--stranded] [--remove-stranded]
 ```
 
 ### z2m-device-count-check.py
@@ -49,23 +49,14 @@ a schedule shorter than the monitor's heartbeat interval.
 python3 z2m-device-count-check.py [--bridge zigbee15] [--push] [--json] [--timeout SECONDS]
 ```
 
-### z2m-get-offline.py
+### z2m-monitor-device.py
 
-Monitors Zigbee devices for offline status and optionally sends email notifications.
-
-**Features:**
-
-- Scans multiple Zigbee2MQTT bridges (zigbee11 and zigbee15) for offline devices
-- Subscribes to availability topics on both bridges to detect device status
-- Email notification support when offline devices are found
-- Multiple output formats: table, CSV, JSON
-- Quiet mode for scripting/automation
-- Returns exit code 1 if offline devices are found (useful for monitoring)
+Watches one device and prints what changed between its state messages.
 
 **Usage:**
 
 ```bash
-python3 z2m-get-offline.py [--email] [--format table|csv|json] [--timeout SECONDS] [--quiet]
+python3 z2m-monitor-device.py "FRIENDLY NAME" [--bridge zigbee11] [--all]
 ```
 
 ### z2m-request-attribute.py
@@ -113,21 +104,20 @@ debugging a specific script, independent of Zigbee2MQTT.
 python3 mqtt-test.py
 ```
 
-### zigbee-state.py
+### z2m-get-color-mode.py
 
-Processes Zigbee device state information from a JSON state file, focusing on color mode and color values.
+Lists the color mode (xy coordinates or color temperature) of each Zigbee device, read from the Zigbee2MQTT state files.
 
 **Features:**
 
-- Reads device state from a JSON file (default: `/tmp/state.json`)
-- Extracts color mode information (xy coordinates or color temperature)
+- Reads `state.json` and `configuration.yaml` from each instance directory under `Z2M_BASE_PATH`, or a single state file with `--file`
 - Supports multiple output formats: table, CSV, JSON
-- Device name filtering (case insensitive)
+- Filters by device ID or friendly name (case insensitive)
 
 **Usage:**
 
 ```bash
-python3 zigbee-state.py [--file PATH] [--format table|csv|json] [--filter NAME]
+python3 z2m-get-color-mode.py [--file PATH] [--base-path PATH] [--instances 11 15] [--format table|csv|json] [--filter NAME]
 ```
 
 ## Configuration
@@ -143,14 +133,15 @@ MQTT_PORT=1883
 MQTT_USERNAME=your_mqtt_username
 MQTT_PASSWORD=your_mqtt_password
 
-# Email Configuration (for z2m-get-offline.py)
+# Email Configuration (for z2m-get-devices.py --email)
 SMTP_HOST=your_smtp_host
 SMTP_PORT=587
 FROM_EMAIL=sender@example.com
 TO_EMAIL=recipient@example.com
 
-# File paths (for zigbee-state.py)
-STATE_FILE_PATH=/tmp/state.json
+# Zigbee2MQTT data (optional; instances also set the bridge names)
+Z2M_BASE_PATH=/path/to/zigbee2mqtt
+Z2M_INSTANCES=11,15
 ```
 
 Copy `.env.example` to `.env` and fill in your values.
