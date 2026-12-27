@@ -127,4 +127,4 @@ service/
 └── .env.example      # Template for required variables
 ```
 
-Configuration is managed via `python-dotenv` — credentials and URLs stay in `.env` files, never in code.
+Configuration is managed via `python-dotenv` — credentials and local service URLs stay in `.env` files, never in code.

@@ -7,7 +7,7 @@ This script retrieves all indexes from OpenSearch and displays the number of fie
 
 import requests
 
-OPENSEARCH_URL = "https://opensearch-prod.goepp.net"
+from config import OPENSEARCH_URL
 
 
 def get_indexes(base_url):

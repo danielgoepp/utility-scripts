@@ -11,8 +11,7 @@ import requests
 from datetime import datetime, timedelta
 import re
 
-
-OPENSEARCH_URL = "https://opensearch-prod.goepp.net"
+from config import OPENSEARCH_URL
 
 
 def get_indexes(base_url, pattern=None):
